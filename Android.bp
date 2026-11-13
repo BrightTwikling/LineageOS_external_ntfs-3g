@@ -31,13 +31,25 @@ cc_defaults {
 cc_library_shared {
     name: "libfuse-lite",
     defaults: ["ntfs-3g_defaults"],
+    recovery_available: true,
 
     srcs: ["libfuse-lite/*.c"],
     export_include_dirs: ["include/fuse-lite"],
 }
 
 cc_library_shared {
+    name: "libfuse-lite_recovery",
+    defaults: ["ntfs-3g_defaults"],
+
+    srcs: ["libfuse-lite/*.c"],
+    export_include_dirs: ["include/fuse-lite"],
+    stem: "fsck.ntfs",
+    recovery: true,
+}
+
+cc_library_shared {
     name: "libntfs-3g",
+    recovery_available: true,
     defaults: ["ntfs-3g_defaults"],
 
     srcs: [
@@ -92,6 +104,22 @@ cc_binary {
 }
 
 cc_binary {
+    name: "fsck.ntfs_recovery",
+    defaults: ["ntfs-3g_defaults"],
+
+    srcs: [
+        "ntfsprogs/ntfsfix.c",
+        "ntfsprogs/utils.c",
+    ],
+    shared_libs: [
+        "libfuse-lite",
+        "libntfs-3g",
+    ],
+    stem: "fsck.ntfs",
+    recovery: true,
+}
+
+cc_binary {
     name: "mkfs.ntfs",
     defaults: ["ntfs-3g_defaults"],
 
@@ -109,6 +137,25 @@ cc_binary {
 }
 
 cc_binary {
+    name: "mkfs.ntfs_recovery",
+    defaults: ["ntfs-3g_defaults"],
+
+    srcs: [
+        "ntfsprogs/attrdef.c",
+        "ntfsprogs/boot.c",
+        "ntfsprogs/mkntfs.c",
+        "ntfsprogs/sd.c",
+        "ntfsprogs/utils.c",
+    ],
+    shared_libs: [
+        "libfuse-lite",
+        "libntfs-3g",
+    ],
+    stem: "mkfs.ntfs",
+    recovery: true,
+}
+
+cc_binary {
     name: "mount.ntfs",
     defaults: ["ntfs-3g_defaults"],
 
@@ -120,4 +167,21 @@ cc_binary {
         "libfuse-lite",
         "libntfs-3g",
     ],
+}
+
+
+cc_binary {
+    name: "mount.ntfs_recovery",
+    defaults: ["ntfs-3g_defaults"],
+
+    srcs: [
+        "src/ntfs-3g.c",
+        "src/ntfs-3g_common.c",
+    ],
+    shared_libs: [
+        "libfuse-lite",
+        "libntfs-3g",
+    ],
+    stem: "mount.ntfs",
+    recovery: true,
 }
